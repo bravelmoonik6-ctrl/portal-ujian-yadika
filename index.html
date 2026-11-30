@@ -666,6 +666,13 @@
       color: var(--success);
     }
 
+    .copy-msg {
+      margin: -8px 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
     .modal-actions {
       display: flex;
       justify-content: flex-end;
@@ -801,7 +808,12 @@
         <div id="tokenMsg" class="token-msg"></div>
       </div>
 
+      <div id="copyMsg" class="copy-msg"></div>
+
       <div class="modal-actions">
+        <button id="btnSalinInfo" class="btn btn-outline" type="button">
+          Salin Info Jadwal
+        </button>
         <button id="btnTutupModal" class="btn btn-outline" type="button">Batal</button>
         <a id="btnLanjutUjian" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
           Buka Link Ujian ↗
@@ -829,6 +841,7 @@
     let modeTampilan = "card";
     let filterHariIniAktif = false;
     let tokenAktifJadwal = "";
+    let itemAktifModal = null;
 
     const headerLogo = document.getElementById("headerLogo");
     const footerLogo = document.getElementById("footerLogo");
@@ -862,6 +875,8 @@
     const tokenBox = document.getElementById("tokenBox");
     const tokenInput = document.getElementById("tokenInput");
     const tokenMsg = document.getElementById("tokenMsg");
+    const copyMsg = document.getElementById("copyMsg");
+    const btnSalinInfo = document.getElementById("btnSalinInfo");
     const btnTutupModal = document.getElementById("btnTutupModal");
     const btnLanjutUjian = document.getElementById("btnLanjutUjian");
 
@@ -1012,6 +1027,48 @@
       };
     }
 
+    function formatInfoJadwalSalin(item) {
+      if (!item) return "";
+      const st = evaluasiStatusJadwal(item);
+      const lines = [
+        `Jadwal Ujian: ${item.mapel || "-"}`,
+        `Kelas: ${item.kelas || "-"}`,
+        `Hari & Jam: ${capitalize(item.hari) || "-"} • ${item.jam || "-"}`,
+        `Status: ${st.label}`,
+        `Guru Pengampu: ${item.pengampu || "-"}`
+      ];
+      if (item.link_ujian) {
+        lines.push(`Link Ujian: ${item.link_ujian}`);
+      }
+      return lines.join("\n");
+    }
+
+    async function salinInfoJadwalAktif() {
+      const teks = formatInfoJadwalSalin(itemAktifModal);
+      if (!teks) return;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(teks);
+        } else {
+          const area = document.createElement("textarea");
+          area.value = teks;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.focus();
+          area.select();
+          document.execCommand("copy");
+          document.body.removeChild(area);
+        }
+        copyMsg.textContent = "Informasi jadwal berhasil disalin ke clipboard.";
+        copyMsg.className = "copy-msg token-ok";
+      } catch (err) {
+        copyMsg.textContent = "Gagal menyalin otomatis. Coba ulangi.";
+        copyMsg.className = "copy-msg token-err";
+      }
+    }
+
     function validasiTokenModal() {
       if (!CONFIG_PORTAL.tokenWajib) {
         btnLanjutUjian.classList.remove("disabled");
@@ -1061,6 +1118,10 @@
     }
 
     function bukaModalUjian(item) {
+      itemAktifModal = item;
+      copyMsg.textContent = "";
+      copyMsg.className = "copy-msg";
+
       const st = evaluasiStatusJadwal(item);
       modalMapel.textContent = item.mapel || "Mata Pelajaran";
       modalKelas.textContent = item.kelas || "-";
@@ -1096,6 +1157,8 @@
 
     function tutupModalUjian() {
       modalBackdrop.classList.add("hidden");
+      itemAktifModal = null;
+      copyMsg.textContent = "";
     }
 
     function sinkronTombolHariIni() {
@@ -1273,6 +1336,7 @@
     });
 
     btnRefresh.addEventListener("click", muatJadwal);
+    btnSalinInfo.addEventListener("click", salinInfoJadwalAktif);
     btnTutupModal.addEventListener("click", tutupModalUjian);
 
     modalBackdrop.addEventListener("click", (e) => {
