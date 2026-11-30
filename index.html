@@ -7,13 +7,15 @@
   <link id="faviconLink" rel="icon" type="image/png" href="./logo-yadika.png" />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
+      --bg: #eef4fb;
+      --bg-image: url("./bg-yadika.png");
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
-      --border: #e2e8f0;
+      --border: #dbeafe;
       --badge-bg: #eff6ff;
       --badge-text: #1d4ed8;
       --success: #0f766e;
@@ -35,20 +37,26 @@
       display: flex;
       flex-direction: column;
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
     }
 
     /* BANNER HEADER SEKOLAH */
     header {
-      background: linear-gradient(135deg, #0b152c 0%, #172554 45%, #1d4ed8 100%);
+      background: linear-gradient(135deg, rgba(11, 21, 44, 0.92) 0%, rgba(23, 37, 84, 0.88) 48%, rgba(29, 78, 216, 0.86) 100%);
       color: #ffffff;
       padding: 26px 16px;
       position: relative;
       overflow: hidden;
       border-bottom: 4px solid #facc15;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(4px);
     }
 
     header::before {
@@ -58,7 +66,7 @@
       right: -40px;
       width: 260px;
       height: 260px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
       pointer-events: none;
     }
 
@@ -158,6 +166,11 @@
       box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
     }
 
+    .dot-offline {
+      background: #f87171;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25);
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
@@ -166,6 +179,9 @@
     }
 
     @media (max-width: 640px) {
+      body {
+        background-attachment: scroll;
+      }
       .brand-group {
         align-items: flex-start;
         gap: 14px;
@@ -232,9 +248,9 @@
     }
 
     .btn-outline {
-      background: var(--surface);
+      background: var(--surface-solid);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
     }
 
     .btn-outline:hover {
@@ -274,7 +290,7 @@
 
     /* BANNER PENGUMUMAN PANITIA */
     .announcement {
-      background: var(--warn-bg);
+      background: rgba(255, 251, 235, 0.96);
       border: 1px solid var(--warn-border);
       border-left: 4px solid #f59e0b;
       color: #78350f;
@@ -285,7 +301,8 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(4px);
     }
 
     .announcement-badge {
@@ -312,7 +329,8 @@
       grid-template-columns: 2fr auto 1fr 1fr auto;
       gap: 10px;
       align-items: center;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(6px);
     }
 
     @media (max-width: 920px) {
@@ -348,11 +366,11 @@
     input, select {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
       color: var(--text);
-      background: #ffffff;
+      background: var(--surface-solid);
     }
 
     input:focus, select:focus {
@@ -372,8 +390,13 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 16px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(219, 234, 254, 0.9);
       font-size: 13px;
-      color: var(--muted);
+      color: #334155;
+      backdrop-filter: blur(4px);
     }
 
     .status-ok {
@@ -395,20 +418,21 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--border);
+      border-left: 4px solid #94a3b8;
       border-radius: 12px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+      backdrop-filter: blur(6px);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.11);
     }
 
     .card.status-live-card {
@@ -500,7 +524,7 @@
       display: flex;
       gap: 8px;
       padding-top: 8px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid #e2e8f0;
     }
 
     .table-wrap {
@@ -508,7 +532,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+      backdrop-filter: blur(6px);
     }
 
     table {
@@ -520,11 +545,11 @@
     th, td {
       padding: 12px 14px;
       text-align: left;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #e2e8f0;
     }
 
     th {
-      background: #f8fafc;
+      background: rgba(248, 250, 252, 0.95);
       font-weight: 700;
       color: #334155;
       white-space: nowrap;
@@ -536,11 +561,12 @@
 
     .empty-state {
       background: var(--surface);
-      border: 1px dashed #cbd5e1;
+      border: 1px dashed #94a3b8;
       border-radius: 12px;
       padding: 36px 20px;
       text-align: center;
       color: var(--muted);
+      backdrop-filter: blur(6px);
     }
 
     .hidden {
@@ -549,11 +575,12 @@
 
     /* FOOTER SEKOLAH */
     footer {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.94);
       border-top: 1px solid var(--border);
       padding: 20px 16px;
       font-size: 13px;
       color: var(--muted);
+      backdrop-filter: blur(6px);
     }
 
     .footer-inner {
@@ -588,7 +615,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -597,7 +624,7 @@
     }
 
     .modal {
-      background: var(--surface);
+      background: var(--surface-solid);
       border-radius: 14px;
       max-width: 460px;
       width: 100%;
@@ -619,7 +646,7 @@
 
     .modal-detail {
       background: #f8fafc;
-      border: 1px solid var(--border);
+      border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 12px 14px;
       margin-bottom: 16px;
@@ -700,7 +727,10 @@
             <span id="badgeTahunAjaran" class="info-pill">T.A. 2026/2027</span>
             <span id="badgeSemester" class="info-pill">Semester Ganjil</span>
             <span id="badgeJenisUjian" class="info-pill info-pill-accent">Penilaian Akhir Semester (PAS)</span>
-            <span class="info-pill"><span class="dot-live"></span>Sinkronisasi Otomatis</span>
+            <span id="badgeKoneksi" class="info-pill">
+              <span id="dotKoneksi" class="dot-live"></span>
+              <span id="teksKoneksi">Sinkronisasi Otomatis</span>
+            </span>
           </div>
         </div>
       </div>
@@ -825,16 +855,17 @@
   <script>
     const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbzpe01HLxvka_jclf28yZ-U8Lf0MBXU59uYCidQsqSrKykxAZ1B6_6WU869zJ383_sDYQ/exec";
 
-    // Ubah nilai di bawah ini sesuai kebutuhan periode ujian aktif
     const CONFIG_PORTAL = {
       logoUrl: "./logo-yadika.png",
+      bgUrl: "./bg-yadika.png",
       tahunAjaran: "T.A. 2026/2027",
       semester: "Semester Ganjil",
       jenisUjian: "Penilaian Akhir Semester (PAS)",
       durasiDefaultMenit: 90,
       pengumuman: "Pastikan koneksi internet stabil dan gunakan akun/identitas yang sesuai sebelum memulai ujian.",
       tokenWajib: true,
-      tokenUjian: "YADIKA26"
+      tokenUjian: "YADIKA26",
+      storageKey: "yadika_portal_ujian_state_v1"
     };
 
     let semuaJadwal = [];
@@ -849,6 +880,8 @@
     const badgeTahunAjaran = document.getElementById("badgeTahunAjaran");
     const badgeSemester = document.getElementById("badgeSemester");
     const badgeJenisUjian = document.getElementById("badgeJenisUjian");
+    const dotKoneksi = document.getElementById("dotKoneksi");
+    const teksKoneksi = document.getElementById("teksKoneksi");
     const announcementBox = document.getElementById("announcementBox");
     const announcementText = document.getElementById("announcementText");
 
@@ -882,6 +915,43 @@
 
     const NAMA_HARI = ["minggu", "senin", "selasa", "rabu", "kamis", "jumat", "sabtu"];
 
+    function bacaStateLokal() {
+      try {
+        const raw = localStorage.getItem(CONFIG_PORTAL.storageKey);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function simpanStateLokal(patch = {}) {
+      try {
+        const current = bacaStateLokal();
+        const next = {
+          ...current,
+          search: searchInput.value,
+          hari: filterHari.value,
+          kelas: filterKelas.value,
+          hariIni: filterHariIniAktif,
+          mode: modeTampilan,
+          ...patch
+        };
+        localStorage.setItem(CONFIG_PORTAL.storageKey, JSON.stringify(next));
+      } catch (err) {
+        // Abaikan jika penyimpanan lokal diblokir browser
+      }
+    }
+
+    function perbaruiIndikatorKoneksi() {
+      if (navigator.onLine) {
+        dotKoneksi.className = "dot-live";
+        teksKoneksi.textContent = "Sinkronisasi Otomatis";
+      } else {
+        dotKoneksi.className = "dot-live dot-offline";
+        teksKoneksi.textContent = "Koneksi Terputus";
+      }
+    }
+
     function pasangLogoFallback(imgEl) {
       imgEl.addEventListener("error", () => {
         if (imgEl.dataset.fallbackApplied) return;
@@ -899,6 +969,10 @@
     function terapkanConfigPortal() {
       pasangLogoFallback(headerLogo);
       pasangLogoFallback(footerLogo);
+
+      if (CONFIG_PORTAL.bgUrl) {
+        document.documentElement.style.setProperty("--bg-image", `url("${CONFIG_PORTAL.bgUrl}")`);
+      }
 
       if (CONFIG_PORTAL.logoUrl) {
         headerLogo.src = CONFIG_PORTAL.logoUrl;
@@ -922,6 +996,8 @@
       } else {
         announcementBox.classList.add("hidden");
       }
+
+      perbaruiIndikatorKoneksi();
     }
 
     function normalisasiItem(raw) {
@@ -1070,6 +1146,8 @@
     }
 
     function validasiTokenModal() {
+      const tokenClean = tokenInput.value.trim().toUpperCase();
+
       if (!CONFIG_PORTAL.tokenWajib) {
         btnLanjutUjian.classList.remove("disabled");
         tokenMsg.textContent = "";
@@ -1077,20 +1155,20 @@
         return true;
       }
 
-      const inputVal = tokenInput.value.trim().toUpperCase();
       const targetVal = String(tokenAktifJadwal || "").trim().toUpperCase();
 
-      if (!inputVal) {
+      if (!tokenClean) {
         btnLanjutUjian.classList.add("disabled");
         tokenMsg.textContent = "Masukkan token ujian terlebih dahulu.";
         tokenMsg.className = "token-msg token-err";
         return false;
       }
 
-      if (inputVal === targetVal) {
+      if (tokenClean === targetVal) {
         btnLanjutUjian.classList.remove("disabled");
         tokenMsg.textContent = "Token valid. Silakan buka link ujian.";
         tokenMsg.className = "token-msg token-ok";
+        simpanStateLokal({ lastToken: tokenClean, lastMapel: itemAktifModal?.mapel || "" });
         return true;
       }
 
@@ -1101,8 +1179,9 @@
     }
 
     function isiOpsiFilter(items) {
-      const hariDipilih = filterHari.value;
-      const kelasDipilih = filterKelas.value;
+      const state = bacaStateLokal();
+      const hariDipilih = filterHari.value || state.hari || "";
+      const kelasDipilih = filterKelas.value || state.kelas || "";
 
       const daftarHari = [...new Set(items.map((d) => d.hari).filter(Boolean))];
       const daftarKelas = [...new Set(items.map((d) => d.kelas).filter(Boolean))];
@@ -1122,6 +1201,7 @@
       copyMsg.textContent = "";
       copyMsg.className = "copy-msg";
 
+      const state = bacaStateLokal();
       const st = evaluasiStatusJadwal(item);
       modalMapel.textContent = item.mapel || "Mata Pelajaran";
       modalKelas.textContent = item.kelas || "-";
@@ -1138,7 +1218,7 @@
       }
 
       tokenAktifJadwal = item.token || CONFIG_PORTAL.tokenUjian || "";
-      tokenInput.value = "";
+      tokenInput.value = state.lastToken || "";
 
       if (CONFIG_PORTAL.tokenWajib && item.link_ujian) {
         tokenBox.classList.remove("hidden");
@@ -1169,6 +1249,17 @@
       } else {
         btnHariIni.classList.remove("active");
         btnHariIni.textContent = "Hari Ini";
+      }
+    }
+
+    function sinkronTombolMode() {
+      if (modeTampilan === "table") {
+        btnViewTable.classList.add("active");
+        btnViewCard.classList.remove("active");
+      } else {
+        modeTampilan = "card";
+        btnViewCard.classList.add("active");
+        btnViewTable.classList.remove("active");
       }
     }
 
@@ -1266,6 +1357,7 @@
     }
 
     async function muatJadwal() {
+      perbaruiIndikatorKoneksi();
       statusText.textContent = "Mengambil jadwal dari Google Sheets...";
       statusText.className = "";
 
@@ -1300,7 +1392,15 @@
       }
     }
 
-    searchInput.addEventListener("input", renderTampilan);
+    const stateAwal = bacaStateLokal();
+    if (typeof stateAwal.search === "string") searchInput.value = stateAwal.search;
+    if (typeof stateAwal.hariIni === "boolean") filterHariIniAktif = stateAwal.hariIni;
+    if (stateAwal.mode === "table" || stateAwal.mode === "card") modeTampilan = stateAwal.mode;
+
+    searchInput.addEventListener("input", () => {
+      simpanStateLokal();
+      renderTampilan();
+    });
 
     btnHariIni.addEventListener("click", () => {
       filterHariIniAktif = !filterHariIniAktif;
@@ -1308,6 +1408,7 @@
         filterHari.value = "";
       }
       sinkronTombolHariIni();
+      simpanStateLokal();
       renderTampilan();
     });
 
@@ -1316,22 +1417,26 @@
         filterHariIniAktif = false;
         sinkronTombolHariIni();
       }
+      simpanStateLokal();
       renderTampilan();
     });
 
-    filterKelas.addEventListener("change", renderTampilan);
+    filterKelas.addEventListener("change", () => {
+      simpanStateLokal();
+      renderTampilan();
+    });
 
     btnViewCard.addEventListener("click", () => {
       modeTampilan = "card";
-      btnViewCard.classList.add("active");
-      btnViewTable.classList.remove("active");
+      sinkronTombolMode();
+      simpanStateLokal();
       renderTampilan();
     });
 
     btnViewTable.addEventListener("click", () => {
       modeTampilan = "table";
-      btnViewTable.classList.add("active");
-      btnViewCard.classList.remove("active");
+      sinkronTombolMode();
+      simpanStateLokal();
       renderTampilan();
     });
 
@@ -1348,8 +1453,21 @@
     btnLanjutUjian.addEventListener("click", (e) => {
       if (CONFIG_PORTAL.tokenWajib && !validasiTokenModal()) {
         e.preventDefault();
+        return;
       }
+      simpanStateLokal({
+        lastOpenedAt: Date.now(),
+        lastMapel: itemAktifModal?.mapel || "",
+        lastKelas: itemAktifModal?.kelas || ""
+      });
     });
+
+    window.addEventListener("online", () => {
+      perbaruiIndikatorKoneksi();
+      muatJadwal();
+    });
+
+    window.addEventListener("offline", perbaruiIndikatorKoneksi);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !modalBackdrop.classList.contains("hidden")) {
@@ -1359,6 +1477,7 @@
 
     terapkanConfigPortal();
     sinkronTombolHariIni();
+    sinkronTombolMode();
     muatJadwal();
   </script>
 </body>
