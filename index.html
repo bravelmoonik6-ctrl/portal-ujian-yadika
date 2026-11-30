@@ -485,6 +485,9 @@
 
     .meta-list li {
       margin-bottom: 4px;
+    }
+
+    .meta-val-cap {
       text-transform: capitalize;
     }
 
@@ -1122,6 +1125,18 @@
       return str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
     }
 
+    function formatLabelHari(teksHari) {
+      const raw = String(teksHari || "").trim();
+      if (!raw) return "";
+      if (raw.includes(",")) {
+        const [bagianHari, ...sisa] = raw.split(",");
+        const hariRapih = capitalize(bagianHari.trim().toLowerCase());
+        const sisaRapih = sisa.join(",").trim();
+        return sisaRapih ? `${hariRapih}, ${sisaRapih}` : hariRapih;
+      }
+      return capitalize(raw);
+    }
+
     function escapeHtml(str) {
       const div = document.createElement("div");
       div.textContent = String(str ?? "");
@@ -1170,7 +1185,7 @@
         }
       }
 
-      // Format DD NamaBulan [YYYY] (misal: 25 Nov 2026 atau 25 November)
+      // Format DD NamaBulan [YYYY] (misal: 30 Nov 2026 atau 30 November)
       const indoMatch = teks.match(/\b(\d{1,2})\s+([a-zA-Z']+)(?:\s+(\d{4}))?\b/);
       if (indoMatch) {
         const tgl = Number(indoMatch[1]);
@@ -1205,7 +1220,6 @@
       const tanggalJadwal = ekstrakTanggalJadwal(item.hari, sekarang);
       const menitSekarang = sekarang.getHours() * 60 + sekarang.getMinutes();
 
-      // Jika ada tanggal eksplisit (misal 25/11/2026 atau 25 Nov 2026)
       if (tanggalJadwal) {
         if (tanggalJadwal.getTime() < hariIniAwal.getTime()) {
           return {
@@ -1219,7 +1233,7 @@
         if (tanggalJadwal.getTime() > hariIniAwal.getTime()) {
           return {
             code: "other",
-            label: capitalize(item.hari) || "Terjadwal",
+            label: formatLabelHari(item.hari) || "Terjadwal",
             badgeClass: "sched-other",
             cardClass: "",
             mulaiMenit: parseJamKeMenit(item.jam) ?? 9999
@@ -1227,13 +1241,11 @@
         }
       }
 
-      // Cek berdasarkan nama hari (Senin-Minggu) jika tidak ada tanggal eksplisit atau tanggalnya hari ini
       const cocokHariIni = tanggalJadwal
         ? tanggalJadwal.getTime() === hariIniAwal.getTime()
         : (hariStandar ? hariStandar === hariIniNama : String(item.hari || "").trim().toLowerCase() === hariIniNama);
 
       if (!tanggalJadwal && hariStandar && !cocokHariIni) {
-        // Anggap minggu berjalan Senin (1) .. Minggu (7)
         const idxHariIni = NAMA_HARI.indexOf(hariIniNama);
         const idxJadwal = NAMA_HARI.indexOf(hariStandar);
         const rankIni = idxHariIni === 0 ? 7 : idxHariIni;
@@ -1307,7 +1319,7 @@
 
       return {
         code: "other",
-        label: capitalize(item.hari) || "Terjadwal",
+        label: formatLabelHari(item.hari) || "Terjadwal",
         badgeClass: "sched-other",
         cardClass: "",
         mulaiMenit: mulaiMenit ?? 9999
@@ -1337,7 +1349,7 @@
       const lines = [
         `Jadwal Ujian: ${item.mapel || "-"}`,
         `Kelas: ${item.kelas || "-"}`,
-        `Hari & Jam: ${capitalize(item.hari) || "-"} • ${item.jam || "-"}`,
+        `Hari & Jam: ${formatLabelHari(item.hari) || "-"} • ${item.jam || "-"}`,
         `Status: ${st.label}`,
         `Guru Pengampu: ${item.pengampu || "-"}`
       ];
@@ -1415,7 +1427,7 @@
       const daftarKelas = [...new Set(items.map((d) => d.kelas).filter(Boolean))];
 
       filterHari.innerHTML = `<option value="">Semua Hari</option>` +
-        daftarHari.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(capitalize(h))}</option>`).join("");
+        daftarHari.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(formatLabelHari(h))}</option>`).join("");
 
       filterKelas.innerHTML = `<option value="">Semua Kelas</option>` +
         daftarKelas.map((k) => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join("");
@@ -1433,7 +1445,7 @@
       const st = evaluasiStatusJadwal(item);
       modalMapel.textContent = item.mapel || "Mata Pelajaran";
       modalKelas.textContent = item.kelas || "-";
-      modalWaktu.textContent = `${capitalize(item.hari) || "-"} • ${item.jam || "-"}`;
+      modalWaktu.textContent = `${formatLabelHari(item.hari) || "-"} • ${item.jam || "-"}`;
       modalStatus.textContent = st.label;
       modalPengampu.textContent = item.pengampu || "-";
 
@@ -1491,11 +1503,23 @@
       }
     }
 
+    function cocokDenganHariIni(item) {
+      const sekarang = new Date();
+      const hariIniAwal = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+      const tglJadwal = ekstrakTanggalJadwal(item.hari, sekarang);
+      if (tglJadwal) {
+        return tglJadwal.getTime() === hariIniAwal.getTime();
+      }
+      const hariStandar = ekstrakHariStandar(item.hari);
+      const hariIniNama = getNamaHariIni();
+      return hariStandar
+        ? hariStandar === hariIniNama
+        : String(item.hari || "").trim().toLowerCase() === hariIniNama;
+    }
+
     function saringJadwal() {
       const kataKunci = searchInput.value.trim().toLowerCase();
-      const hariPilihan = filterHariIniAktif
-        ? getNamaHariIni()
-        : filterHari.value.trim().toLowerCase();
+      const hariPilihan = filterHari.value.trim().toLowerCase();
       const kelasPilihan = filterKelas.value.trim().toLowerCase();
 
       const tersaring = semuaJadwal.filter((item) => {
@@ -1503,7 +1527,9 @@
           !kataKunci ||
           item.mapel.toLowerCase().includes(kataKunci) ||
           item.pengampu.toLowerCase().includes(kataKunci);
-        const cocokHari = !hariPilihan || item.hari.toLowerCase() === hariPilihan;
+        const cocokHari = filterHariIniAktif
+          ? cocokDenganHariIni(item)
+          : (!hariPilihan || item.hari.toLowerCase() === hariPilihan);
         const cocokKelas = !kelasPilihan || item.kelas.toLowerCase() === kelasPilihan;
         return cocokCari && cocokHari && cocokKelas;
       });
@@ -1545,9 +1571,9 @@
                 </div>
               </div>
               <ul class="meta-list">
-                <li><span class="meta-label">Hari:</span> ${escapeHtml(item.hari || "-")}</li>
+                <li><span class="meta-label">Hari:</span> ${escapeHtml(formatLabelHari(item.hari) || "-")}</li>
                 <li><span class="meta-label">Jam:</span> ${escapeHtml(item.jam || "-")}</li>
-                <li><span class="meta-label">Pengampu:</span> ${escapeHtml(item.pengampu || "-")}</li>
+                <li><span class="meta-label">Pengampu:</span> <span class="meta-val-cap">${escapeHtml(item.pengampu || "-")}</span></li>
               </ul>
             </div>
             <div class="card-footer">
@@ -1570,9 +1596,9 @@
           baris.innerHTML = `
             <td><strong>${escapeHtml(item.mapel || "-")}</strong></td>
             <td>${escapeHtml(item.kelas || "-")}</td>
-            <td>${escapeHtml(capitalize(item.hari) || "-")}</td>
+            <td>${escapeHtml(formatLabelHari(item.hari) || "-")}</td>
             <td>${escapeHtml(item.jam || "-")}</td>
-            <td>${escapeHtml(item.pengampu || "-")}</td>
+            <td class="meta-val-cap">${escapeHtml(item.pengampu || "-")}</td>
             <td><span class="sched-tag ${st.badgeClass}">${escapeHtml(st.label)}</span></td>
             <td>
               <button class="btn btn-primary btn-buka-ujian" type="button">
