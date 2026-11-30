@@ -178,31 +178,6 @@
       flex-wrap: wrap;
     }
 
-    @media (max-width: 640px) {
-      body {
-        background-attachment: scroll;
-      }
-      .brand-group {
-        align-items: flex-start;
-        gap: 14px;
-      }
-      .logo-frame {
-        width: 62px;
-        height: 62px;
-        border-radius: 12px;
-      }
-      .header-title h1 {
-        font-size: 20px;
-      }
-      .header-actions {
-        width: 100%;
-      }
-      .header-actions .btn {
-        width: 100%;
-        justify-content: center;
-      }
-    }
-
     .btn {
       border: none;
       border-radius: 8px;
@@ -346,23 +321,6 @@
       }
     }
 
-    @media (max-width: 560px) {
-      .toolbar {
-        grid-template-columns: 1fr;
-      }
-      .btn-today {
-        width: 100%;
-        justify-content: center;
-      }
-      .view-toggle {
-        justify-content: stretch;
-      }
-      .view-toggle .btn {
-        flex: 1;
-        justify-content: center;
-      }
-    }
-
     input, select {
       width: 100%;
       padding: 10px 12px;
@@ -455,6 +413,7 @@
       font-size: 18px;
       font-weight: 700;
       text-transform: capitalize;
+      overflow-wrap: anywhere;
     }
 
     .card-badges {
@@ -621,6 +580,7 @@
       justify-content: center;
       padding: 16px;
       z-index: 50;
+      overflow-y: auto;
     }
 
     .modal {
@@ -630,12 +590,14 @@
       width: 100%;
       padding: 22px;
       box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      margin: auto;
     }
 
     .modal h2 {
       margin: 0 0 8px;
       font-size: 20px;
       text-transform: capitalize;
+      overflow-wrap: anywhere;
     }
 
     .modal p {
@@ -705,6 +667,112 @@
       justify-content: flex-end;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    /* PENYESUAIAN LAYAR HP (MOBILE) */
+    @media (max-width: 640px) {
+      body {
+        background-attachment: scroll;
+      }
+      header {
+        padding: 20px 14px;
+      }
+      main {
+        margin: 16px auto;
+        padding: 0 12px 32px;
+      }
+      .brand-group {
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .logo-frame {
+        width: 58px;
+        height: 58px;
+        border-radius: 12px;
+      }
+      .header-title h1 {
+        font-size: 19px;
+      }
+      .header-title p {
+        font-size: 13px;
+      }
+      .info-pill {
+        font-size: 11px;
+        padding: 3px 8px;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .announcement {
+        padding: 10px 12px;
+        font-size: 13px;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .toolbar {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 8px;
+      }
+      .btn-today {
+        width: 100%;
+        justify-content: center;
+      }
+      .view-toggle {
+        justify-content: stretch;
+      }
+      .view-toggle .btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .card {
+        padding: 14px;
+        gap: 12px;
+      }
+      .card-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .mapel-title {
+        font-size: 17px;
+      }
+      .card-badges {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .modal {
+        padding: 16px;
+        border-radius: 12px;
+      }
+      .modal h2 {
+        font-size: 18px;
+      }
+      .modal-actions {
+        flex-direction: column-reverse;
+        gap: 8px;
+      }
+      .modal-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      footer {
+        padding: 16px 12px;
+      }
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
