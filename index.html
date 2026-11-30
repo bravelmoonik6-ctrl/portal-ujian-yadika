@@ -195,7 +195,7 @@
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    .btn:active {
+    .btn:active:not(:disabled):not(.disabled) {
       transform: scale(0.99);
     }
 
@@ -204,13 +204,21 @@
       color: #ffffff;
     }
 
-    .btn-primary:hover:not(.disabled) {
+    .btn-primary:hover:not(:disabled):not(.disabled) {
       background: var(--primary-hover);
     }
 
+    .btn-primary:disabled,
     .btn-primary.disabled {
       opacity: 0.45;
       pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    .btn-unready {
+      background: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
       cursor: not-allowed;
     }
 
@@ -407,6 +415,10 @@
     .card.status-passed-card {
       border-left-color: #94a3b8;
       opacity: 0.86;
+    }
+
+    .card.link-unready-card .card-footer {
+      opacity: 0.92;
     }
 
     .card-top {
@@ -638,6 +650,17 @@
 
     .modal-detail div:last-child {
       margin-bottom: 0;
+    }
+
+    .unready-note {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 600;
     }
 
     .token-box {
@@ -911,6 +934,10 @@
         <div><strong>Guru Pengampu:</strong> <span id="modalPengampu">-</span></div>
       </div>
 
+      <div id="unreadyNote" class="unready-note hidden">
+        Link ujian belum tersedia pada jadwal ini. Silakan hubungi pengawas atau panitia ujian.
+      </div>
+
       <div id="tokenBox" class="token-box hidden">
         <label for="tokenInput">Token Ujian dari Pengawas</label>
         <input
@@ -998,6 +1025,7 @@
     const modalWaktu = document.getElementById("modalWaktu");
     const modalStatus = document.getElementById("modalStatus");
     const modalPengampu = document.getElementById("modalPengampu");
+    const unreadyNote = document.getElementById("unreadyNote");
     const tokenBox = document.getElementById("tokenBox");
     const tokenInput = document.getElementById("tokenInput");
     const tokenMsg = document.getElementById("tokenMsg");
@@ -1163,7 +1191,6 @@
       const teks = String(teksHari || "").trim();
       if (!teks) return null;
 
-      // Format YYYY-MM-DD atau YYYY/MM/DD
       const isoMatch = teks.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
       if (isoMatch) {
         const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
@@ -1173,7 +1200,6 @@
         }
       }
 
-      // Format DD-MM-YYYY atau DD/MM/YYYY
       const dmyMatch = teks.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\b/);
       if (dmyMatch) {
         const tahunRaw = Number(dmyMatch[3]);
@@ -1185,7 +1211,6 @@
         }
       }
 
-      // Format DD NamaBulan [YYYY] (misal: 30 Nov 2026 atau 30 November)
       const indoMatch = teks.match(/\b(\d{1,2})\s+([a-zA-Z']+)(?:\s+(\d{4}))?\b/);
       if (indoMatch) {
         const tgl = Number(indoMatch[1]);
@@ -1355,6 +1380,8 @@
       ];
       if (item.link_ujian) {
         lines.push(`Link Ujian: ${item.link_ujian}`);
+      } else {
+        lines.push("Link Ujian: Link Belum Tersedia");
       }
       return lines.join("\n");
     }
@@ -1387,6 +1414,13 @@
 
     function validasiTokenModal() {
       const tokenClean = tokenInput.value.trim().toUpperCase();
+
+      if (!itemAktifModal || !itemAktifModal.link_ujian) {
+        btnLanjutUjian.classList.add("disabled");
+        tokenMsg.textContent = "";
+        tokenMsg.className = "token-msg";
+        return false;
+      }
 
       if (!CONFIG_PORTAL.tokenWajib) {
         btnLanjutUjian.classList.remove("disabled");
@@ -1450,27 +1484,30 @@
       modalPengampu.textContent = item.pengampu || "-";
 
       if (item.link_ujian) {
+        unreadyNote.classList.add("hidden");
         btnLanjutUjian.href = item.link_ujian;
         btnLanjutUjian.classList.remove("hidden");
+        tokenAktifJadwal = item.token || CONFIG_PORTAL.tokenUjian || "";
+        tokenInput.value = state.lastToken || "";
+
+        if (CONFIG_PORTAL.tokenWajib) {
+          tokenBox.classList.remove("hidden");
+          validasiTokenModal();
+        } else {
+          tokenBox.classList.add("hidden");
+          tokenMsg.textContent = "";
+          btnLanjutUjian.classList.remove("disabled");
+        }
       } else {
+        unreadyNote.classList.remove("hidden");
         btnLanjutUjian.href = "#";
         btnLanjutUjian.classList.add("hidden");
-      }
-
-      tokenAktifJadwal = item.token || CONFIG_PORTAL.tokenUjian || "";
-      tokenInput.value = state.lastToken || "";
-
-      if (CONFIG_PORTAL.tokenWajib && item.link_ujian) {
-        tokenBox.classList.remove("hidden");
-        validasiTokenModal();
-      } else {
         tokenBox.classList.add("hidden");
         tokenMsg.textContent = "";
-        btnLanjutUjian.classList.remove("disabled");
       }
 
       modalBackdrop.classList.remove("hidden");
-      if (CONFIG_PORTAL.tokenWajib && item.link_ujian) {
+      if (item.link_ujian && CONFIG_PORTAL.tokenWajib) {
         setTimeout(() => tokenInput.focus(), 50);
       }
     }
@@ -1559,8 +1596,9 @@
 
         hasil.forEach((item) => {
           const st = evaluasiStatusJadwal(item);
+          const linkAda = Boolean(item.link_ujian);
           const kartu = document.createElement("article");
-          kartu.className = `card ${st.cardClass}`;
+          kartu.className = `card ${st.cardClass} ${linkAda ? "" : "link-unready-card"}`.trim();
           kartu.innerHTML = `
             <div>
               <div class="card-top">
@@ -1577,12 +1615,19 @@
               </ul>
             </div>
             <div class="card-footer">
-              <button class="btn btn-primary btn-buka-ujian" type="button" style="width:100%; justify-content:center;">
-                Buka Ujian
+              <button
+                class="btn ${linkAda ? "btn-primary" : "btn-unready"} btn-buka-ujian"
+                type="button"
+                style="width:100%; justify-content:center;"
+                ${linkAda ? "" : "disabled aria-disabled=\"true\" title=\"Link ujian belum tersedia\""}
+              >
+                ${linkAda ? "Buka Ujian" : "Link Belum Tersedia"}
               </button>
             </div>
           `;
-          kartu.querySelector(".btn-buka-ujian").addEventListener("click", () => bukaModalUjian(item));
+          if (linkAda) {
+            kartu.querySelector(".btn-buka-ujian").addEventListener("click", () => bukaModalUjian(item));
+          }
           viewCard.appendChild(kartu);
         });
       } else {
@@ -1592,6 +1637,7 @@
 
         hasil.forEach((item) => {
           const st = evaluasiStatusJadwal(item);
+          const linkAda = Boolean(item.link_ujian);
           const baris = document.createElement("tr");
           baris.innerHTML = `
             <td><strong>${escapeHtml(item.mapel || "-")}</strong></td>
@@ -1601,12 +1647,18 @@
             <td class="meta-val-cap">${escapeHtml(item.pengampu || "-")}</td>
             <td><span class="sched-tag ${st.badgeClass}">${escapeHtml(st.label)}</span></td>
             <td>
-              <button class="btn btn-primary btn-buka-ujian" type="button">
-                Buka Ujian
+              <button
+                class="btn ${linkAda ? "btn-primary" : "btn-unready"} btn-buka-ujian"
+                type="button"
+                ${linkAda ? "" : "disabled aria-disabled=\"true\" title=\"Link ujian belum tersedia\""}
+              >
+                ${linkAda ? "Buka Ujian" : "Link Belum Tersedia"}
               </button>
             </td>
           `;
-          baris.querySelector(".btn-buka-ujian").addEventListener("click", () => bukaModalUjian(item));
+          if (linkAda) {
+            baris.querySelector(".btn-buka-ujian").addEventListener("click", () => bukaModalUjian(item));
+          }
           tableBody.appendChild(baris);
         });
       }
@@ -1707,6 +1759,10 @@
     tokenInput.addEventListener("input", validasiTokenModal);
 
     btnLanjutUjian.addEventListener("click", (e) => {
+      if (!itemAktifModal || !itemAktifModal.link_ujian) {
+        e.preventDefault();
+        return;
+      }
       if (CONFIG_PORTAL.tokenWajib && !validasiTokenModal()) {
         e.preventDefault();
         return;
