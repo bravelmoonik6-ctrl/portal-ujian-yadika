@@ -24,6 +24,9 @@
       --warn: #b45309;
       --warn-bg: #fffbeb;
       --warn-border: #fde68a;
+      --passed: #64748b;
+      --passed-bg: #f1f5f9;
+      --passed-border: #cbd5e1;
       --danger: #b91c1c;
     }
 
@@ -401,6 +404,11 @@
       border-left-color: #f59e0b;
     }
 
+    .card.status-passed-card {
+      border-left-color: #94a3b8;
+      opacity: 0.86;
+    }
+
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -459,6 +467,12 @@
       background: #f1f5f9;
       color: #475569;
       border-color: #e2e8f0;
+    }
+
+    .sched-passed {
+      background: var(--passed-bg);
+      color: var(--passed);
+      border-color: var(--passed-border);
     }
 
     .meta-list {
@@ -936,6 +950,14 @@
       storageKey: "yadika_portal_ujian_state_v1"
     };
 
+    const BOBOT_PRIORITAS_STATUS = {
+      live: 1,
+      today: 2,
+      other: 3,
+      done: 4,
+      passed: 5
+    };
+
     let semuaJadwal = [];
     let modeTampilan = "card";
     let filterHariIniAktif = false;
@@ -982,6 +1004,20 @@
     const btnLanjutUjian = document.getElementById("btnLanjutUjian");
 
     const NAMA_HARI = ["minggu", "senin", "selasa", "rabu", "kamis", "jumat", "sabtu"];
+    const BULAN_ID = {
+      jan: 0, januari: 0,
+      feb: 1, februari: 1,
+      mar: 2, maret: 2,
+      apr: 3, april: 3,
+      mei: 4,
+      jun: 5, juni: 5,
+      jul: 6, juli: 6,
+      agu: 7, ags: 7, agustus: 7,
+      sep: 8, september: 8,
+      okt: 9, oktober: 9,
+      nov: 10, nop: 10, november: 10,
+      des: 11, desember: 11
+    };
 
     function bacaStateLokal() {
       try {
@@ -1096,6 +1132,62 @@
       return NAMA_HARI[new Date().getDay()];
     }
 
+    function ekstrakHariStandar(teksHari) {
+      const lower = String(teksHari || "").toLowerCase();
+      if (lower.includes("minggu") || lower.includes("ahad")) return "minggu";
+      if (lower.includes("senin")) return "senin";
+      if (lower.includes("selasa")) return "selasa";
+      if (lower.includes("rabu")) return "rabu";
+      if (lower.includes("kamis")) return "kamis";
+      if (lower.includes("jumat") || lower.includes("jum'at") || lower.includes("jumaat")) return "jumat";
+      if (lower.includes("sabtu")) return "sabtu";
+      return "";
+    }
+
+    function ekstrakTanggalJadwal(teksHari, referensiDate) {
+      const teks = String(teksHari || "").trim();
+      if (!teks) return null;
+
+      // Format YYYY-MM-DD atau YYYY/MM/DD
+      const isoMatch = teks.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
+      if (isoMatch) {
+        const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+        if (!Number.isNaN(d.getTime())) {
+          d.setHours(0, 0, 0, 0);
+          return d;
+        }
+      }
+
+      // Format DD-MM-YYYY atau DD/MM/YYYY
+      const dmyMatch = teks.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\b/);
+      if (dmyMatch) {
+        const tahunRaw = Number(dmyMatch[3]);
+        const tahun = tahunRaw < 100 ? 2000 + tahunRaw : tahunRaw;
+        const d = new Date(tahun, Number(dmyMatch[2]) - 1, Number(dmyMatch[1]));
+        if (!Number.isNaN(d.getTime())) {
+          d.setHours(0, 0, 0, 0);
+          return d;
+        }
+      }
+
+      // Format DD NamaBulan [YYYY] (misal: 25 Nov 2026 atau 25 November)
+      const indoMatch = teks.match(/\b(\d{1,2})\s+([a-zA-Z']+)(?:\s+(\d{4}))?\b/);
+      if (indoMatch) {
+        const tgl = Number(indoMatch[1]);
+        const blnKey = indoMatch[2].toLowerCase().replace(/'/g, "");
+        if (Object.prototype.hasOwnProperty.call(BULAN_ID, blnKey)) {
+          const tahun = indoMatch[3] ? Number(indoMatch[3]) : referensiDate.getFullYear();
+          const d = new Date(tahun, BULAN_ID[blnKey], tgl);
+          if (!Number.isNaN(d.getTime())) {
+            d.setHours(0, 0, 0, 0);
+            return d;
+          }
+        }
+      }
+
+      return null;
+    }
+
     function parseJamKeMenit(teksJam) {
       const match = String(teksJam || "").match(/(\d{1,2})[:.](\d{2})/);
       if (!match) return null;
@@ -1107,11 +1199,57 @@
 
     function evaluasiStatusJadwal(item) {
       const sekarang = new Date();
-      const hariIni = getNamaHariIni();
-      const hariJadwal = String(item.hari || "").trim().toLowerCase();
+      const hariIniAwal = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+      const hariIniNama = getNamaHariIni();
+      const hariStandar = ekstrakHariStandar(item.hari);
+      const tanggalJadwal = ekstrakTanggalJadwal(item.hari, sekarang);
       const menitSekarang = sekarang.getHours() * 60 + sekarang.getMinutes();
 
-      const cocokHariIni = hariJadwal === hariIni;
+      // Jika ada tanggal eksplisit (misal 25/11/2026 atau 25 Nov 2026)
+      if (tanggalJadwal) {
+        if (tanggalJadwal.getTime() < hariIniAwal.getTime()) {
+          return {
+            code: "passed",
+            label: "Sudah Lewat",
+            badgeClass: "sched-passed",
+            cardClass: "status-passed-card",
+            mulaiMenit: parseJamKeMenit(item.jam) ?? 9999
+          };
+        }
+        if (tanggalJadwal.getTime() > hariIniAwal.getTime()) {
+          return {
+            code: "other",
+            label: capitalize(item.hari) || "Terjadwal",
+            badgeClass: "sched-other",
+            cardClass: "",
+            mulaiMenit: parseJamKeMenit(item.jam) ?? 9999
+          };
+        }
+      }
+
+      // Cek berdasarkan nama hari (Senin-Minggu) jika tidak ada tanggal eksplisit atau tanggalnya hari ini
+      const cocokHariIni = tanggalJadwal
+        ? tanggalJadwal.getTime() === hariIniAwal.getTime()
+        : (hariStandar ? hariStandar === hariIniNama : String(item.hari || "").trim().toLowerCase() === hariIniNama);
+
+      if (!tanggalJadwal && hariStandar && !cocokHariIni) {
+        // Anggap minggu berjalan Senin (1) .. Minggu (7)
+        const idxHariIni = NAMA_HARI.indexOf(hariIniNama);
+        const idxJadwal = NAMA_HARI.indexOf(hariStandar);
+        const rankIni = idxHariIni === 0 ? 7 : idxHariIni;
+        const rankJadwal = idxJadwal === 0 ? 7 : idxJadwal;
+
+        if (rankJadwal < rankIni) {
+          return {
+            code: "passed",
+            label: "Sudah Lewat",
+            badgeClass: "sched-passed",
+            cardClass: "status-passed-card",
+            mulaiMenit: parseJamKeMenit(item.jam) ?? 9999
+          };
+        }
+      }
+
       const rentangMatch = String(item.jam || "").match(
         /(\d{1,2}[:.]\d{2})\s*(?:-|–|—|s\/d|sampai)\s*(\d{1,2}[:.]\d{2})/i
       );
@@ -1135,7 +1273,8 @@
             code: "live",
             label: "Sedang Berlangsung",
             badgeClass: "sched-live",
-            cardClass: "status-live-card"
+            cardClass: "status-live-card",
+            mulaiMenit
           };
         }
         if (menitSekarang < mulaiMenit) {
@@ -1143,14 +1282,16 @@
             code: "today",
             label: "Hari Ini • Belum Mulai",
             badgeClass: "sched-today",
-            cardClass: "status-today-card"
+            cardClass: "status-today-card",
+            mulaiMenit
           };
         }
         return {
           code: "done",
           label: "Hari Ini • Selesai",
           badgeClass: "sched-other",
-          cardClass: ""
+          cardClass: "",
+          mulaiMenit
         };
       }
 
@@ -1159,7 +1300,8 @@
           code: "today",
           label: "Jadwal Hari Ini",
           badgeClass: "sched-today",
-          cardClass: "status-today-card"
+          cardClass: "status-today-card",
+          mulaiMenit: mulaiMenit ?? 9999
         };
       }
 
@@ -1167,8 +1309,26 @@
         code: "other",
         label: capitalize(item.hari) || "Terjadwal",
         badgeClass: "sched-other",
-        cardClass: ""
+        cardClass: "",
+        mulaiMenit: mulaiMenit ?? 9999
       };
+    }
+
+    function urutkanJadwalPrioritas(items) {
+      return [...items].sort((a, b) => {
+        const stA = evaluasiStatusJadwal(a);
+        const stB = evaluasiStatusJadwal(b);
+        const bobotA = BOBOT_PRIORITAS_STATUS[stA.code] ?? 99;
+        const bobotB = BOBOT_PRIORITAS_STATUS[stB.code] ?? 99;
+
+        if (bobotA !== bobotB) return bobotA - bobotB;
+        if (stA.mulaiMenit !== stB.mulaiMenit) return stA.mulaiMenit - stB.mulaiMenit;
+
+        const cmpMapel = a.mapel.localeCompare(b.mapel, "id", { sensitivity: "base" });
+        if (cmpMapel !== 0) return cmpMapel;
+
+        return a.kelas.localeCompare(b.kelas, "id", { numeric: true, sensitivity: "base" });
+      });
     }
 
     function formatInfoJadwalSalin(item) {
@@ -1338,7 +1498,7 @@
         : filterHari.value.trim().toLowerCase();
       const kelasPilihan = filterKelas.value.trim().toLowerCase();
 
-      return semuaJadwal.filter((item) => {
+      const tersaring = semuaJadwal.filter((item) => {
         const cocokCari =
           !kataKunci ||
           item.mapel.toLowerCase().includes(kataKunci) ||
@@ -1347,6 +1507,8 @@
         const cocokKelas = !kelasPilihan || item.kelas.toLowerCase() === kelasPilihan;
         return cocokCari && cocokHari && cocokKelas;
       });
+
+      return urutkanJadwalPrioritas(tersaring);
     }
 
     function renderTampilan() {
